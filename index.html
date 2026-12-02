@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>G0296 – Zoo Keeper | 2D Wildlife Simulation</title>
+  <link rel="icon" href="assets/zoo-emblem.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+    <section id="menu-screen" class="screen active">
+      <div class="menu-backdrop"></div>
+      <div class="menu-card">
+        <div class="menu-header">
+          <img src="assets/zoo-emblem.svg" alt="Zoo Keeper Emblem" class="emblem" />
+          <div class="game-id-pill">GAME ID: G0296 • 2D SIMULATION</div>
+          <h1 class="game-title">ZOO KEEPER</h1>
+          <p class="game-subtitle">Feed wildlife, maintain habitats, assign staff &amp; keep visitor crowds flowing across 4 challenging parks.</p>
+          <img src="assets/species-atlas.svg" alt="Zoo Species" class="species-strip" />
+        </div>
+
+        <div class="menu-actions">
+          <button id="btn-play-now" class="btn btn-primary btn-lg">▶ Play Current Level</button>
+          <button id="btn-level-select" class="btn btn-secondary btn-lg">🗺 Level Selection (4 Levels)</button>
+          <button id="btn-instructions" class="btn btn-outline btn-lg">📖 Instructions &amp; Controls</button>
+        </div>
+
+        <div class="menu-footer-stats" id="menu-progress-summary"></div>
+      </div>
+    </section>
+
+    <section id="instructions-screen" class="screen">
+      <div class="panel-card wide-card">
+        <div class="screen-top-row">
+          <h2>📖 Zoo Keeper Field Guide</h2>
+          <button id="btn-inst-back" class="btn btn-outline">← Back</button>
+        </div>
+        <div class="instructions-grid">
+          <div class="info-box">
+            <h3>⌨️ Keyboard &amp; Mouse Controls</h3>
+            <ul>
+              <li><strong>W / A / S / D</strong> or <strong>Arrow Keys</strong>: Move Zoo Keeper</li>
+              <li><strong>E</strong>: Inspect nearest animal / Collect food / Toggle path gate / Repair hazard</li>
+              <li><strong>F</strong>: Feed selected or nearest animal with active food</li>
+              <li><strong>C</strong>: Clean nearest or selected habitat</li>
+              <li><strong>Spacebar</strong>: Smart contextual action (Feed / Clean / Collect / Repair / Guide)</li>
+              <li><strong>1–8</strong>: Switch carried food item</li>
+              <li><strong>Escape</strong>: Pause game &nbsp;|&nbsp; <strong>R</strong>: Restart level</li>
+              <li><strong>Mouse Click</strong>: Click animals to inspect, food stations to collect, habitats to clean, pathway nodes to redirect crowds, or staff buttons to dispatch helpers.</li>
+            </ul>
+          </div>
+
+          <div class="info-box">
+            <h3>🦁 Animal Care &amp; Food Rules</h3>
+            <ul>
+              <li><strong>Status Colors</strong>:
+                <span class="dot green"></span> Healthy &nbsp;
+                <span class="dot yellow"></span> Needs Attention &nbsp;
+                <span class="dot orange"></span> Critical &nbsp;
+                <span class="dot red"></span> Emergency
+              </li>
+              <li><strong>Diets</strong>: Lion → Meat, Elephant → Hay, Zebra → Grass, Giraffe → Leaves, Monkey → Bananas, Deer → Berries, Bear → Honey, Penguin → Fish.</li>
+              <li>Feeding the <strong>wrong food</strong> wastes inventory and does not reduce hunger!</li>
+              <li>Dirty or damaged habitats hurt animal health and happiness.</li>
+            </ul>
+          </div>
+
+          <div class="info-box">
+            <h3>🚶 Visitors, Staff &amp; Hazards</h3>
+            <ul>
+              <li><strong>Pathways &amp; Gates</strong>: Click pathway route nodes (or press <strong>E</strong> near them) to reroute visitors onto alternate paths and break up congestion.</li>
+              <li><strong>Moving Blockers</strong>: Avoid zoo carts &amp; patrol blockers—they slow you down and stall visitors!</li>
+              <li><strong>Staff Dispatch</strong>: Assign <em>Feeder</em>, <em>Cleaner</em>, or <em>Crowd Guide</em> staff in Levels 2–4 to handle simultaneous emergencies.</li>
+              <li><strong>Win</strong>: Complete all tasks and meet health, habitat &amp; satisfaction targets before time runs out.</li>
+              <li><strong>Lose</strong>: Animal health hits 0, severe habitat decay, overcrowding limit exceeded, required food exhausted, or timer reaches 0.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="level-select-screen" class="screen">
+      <div class="panel-card wide-card">
+        <div class="screen-top-row">
+          <div>
+            <h2>🗺 Select Zoo Level</h2>
+            <p class="muted">Complete each park to unlock the next challenge. Progress &amp; best scores are saved automatically.</p>
+          </div>
+          <button id="btn-ls-back" class="btn btn-outline">← Main Menu</button>
+        </div>
+        <div id="level-cards-grid" class="level-grid"></div>
+      </div>
+    </section>
+
+    <section id="gameplay-screen" class="screen">
+      <header id="hud-top">
+        <div class="hud-brand">
+          <span class="hud-level-pill" id="hud-level-badge">LVL 1</span>
+          <div class="hud-title-group">
+            <strong id="hud-level-name">Zoo Keeper Training</strong>
+            <span id="hud-difficulty" class="diff-tag">Easy</span>
+          </div>
+        </div>
+
+        <div class="hud-metrics">
+          <div class="metric-pill">
+            <span class="m-label">Score</span>
+            <strong id="hud-score">0</strong>
+          </div>
+          <div class="metric-pill" id="hud-timer-box">
+            <span class="m-label">Time</span>
+            <strong id="hud-timer">No Limit</strong>
+          </div>
+          <div class="metric-bar-group">
+            <div class="mini-meter">
+              <span>❤️ Health <b id="hud-health-val">100%</b></span>
+              <div class="bar-track"><div id="hud-health-bar" class="bar-fill green" style="width:100%"></div></div>
+            </div>
+            <div class="mini-meter">
+              <span>🍖 Hunger <b id="hud-hunger-val">15%</b></span>
+              <div class="bar-track"><div id="hud-hunger-bar" class="bar-fill yellow" style="width:15%"></div></div>
+            </div>
+            <div class="mini-meter">
+              <span>🧹 Habitats <b id="hud-clean-val">100%</b></span>
+              <div class="bar-track"><div id="hud-clean-bar" class="bar-fill green" style="width:100%"></div></div>
+            </div>
+            <div class="mini-meter">
+              <span>😊 Visitors <b id="hud-sat-val">100%</b> (<b id="hud-visitors-count">0</b>)</span>
+              <div class="bar-track"><div id="hud-sat-bar" class="bar-fill green" style="width:100%"></div></div>
+            </div>
+            <div class="mini-meter">
+              <span>🎯 Progress <b id="hud-progress-val">0%</b></span>
+              <div class="bar-track"><div id="hud-progress-bar" class="bar-fill blue" style="width:0%"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hud-controls">
+          <button id="btn-toggle-touch" class="btn-icon" title="Toggle On-Screen Controls">🎮</button>
+          <button id="btn-toggle-sound" class="btn-icon" title="Toggle Sound">🔊</button>
+          <button id="btn-restart-hud" class="btn-icon" title="Restart Level (R)">🔄</button>
+          <button id="btn-pause-hud" class="btn-icon" title="Pause (Esc)">⏸</button>
+        </div>
+      </header>
+
+      <main id="play-workspace">
+        <div id="canvas-stage">
+          <canvas id="game-canvas" width="1120" height="680"></canvas>
+
+          <div id="tutorial-banner" class="hidden">
+            <span class="tut-badge">TRAINING GUIDE</span>
+            <span id="tutorial-text">Walk near an animal or click it to inspect its health!</span>
+          </div>
+
+          <div id="game-toast" class="hidden"></div>
+
+          <div id="touch-controls" class="hidden">
+            <div class="dpad">
+              <button class="dpad-btn up" data-dir="up" aria-label="Move Up">▲</button>
+              <button class="dpad-btn left" data-dir="left" aria-label="Move Left">◀</button>
+              <button class="dpad-btn right" data-dir="right" aria-label="Move Right">▶</button>
+              <button class="dpad-btn down" data-dir="down" aria-label="Move Down">▼</button>
+            </div>
+            <div class="touch-actions">
+              <button class="act-btn" data-action="inspect">E<small>Inspect</small></button>
+              <button class="act-btn feed" data-action="feed">F<small>Feed</small></button>
+              <button class="act-btn clean" data-action="clean">C<small>Clean</small></button>
+              <button class="act-btn space" data-action="space">ACT<small>Space</small></button>
+            </div>
+          </div>
+        </div>
+
+        <aside id="side-panel">
+          <section class="side-card">
+            <div class="card-header">
+              <h3>🎒 Keeper Inventory</h3>
+              <span id="carry-count-label" class="badge">0 / 4</span>
+            </div>
+            <div id="backpack-slots" class="backpack-grid"></div>
+            <div class="supply-row">
+              <div class="supply-pill">🧹 Cleaning Kit: <strong id="hud-cleaning-supplies">6</strong></div>
+              <div class="supply-pill">👷 Staff Charges: <strong id="hud-staff-charges">0</strong></div>
+            </div>
+          </section>
+
+          <section class="side-card" id="inspector-card">
+            <div class="card-header">
+              <h3>🔍 Live Inspector</h3>
+              <span id="inspector-status-badge" class="status-pill green">Ready</span>
+            </div>
+            <div id="inspector-body" class="inspector-body">
+              <p class="muted-sm">Click any animal, habitat, food station, or pathway sign to inspect &amp; manage.</p>
+            </div>
+          </section>
+
+          <section class="side-card" id="staff-card">
+            <div class="card-header">
+              <h3>👷 Zoo Staff Dispatch</h3>
+              <span id="staff-status-label" class="muted-sm">Ready</span>
+            </div>
+            <div class="staff-btn-grid">
+              <button id="btn-staff-feeder" class="btn-staff" title="Dispatch Feeder to hungriest animal">🍖 Feeder</button>
+              <button id="btn-staff-cleaner" class="btn-staff" title="Dispatch Cleaner to dirtiest/damaged habitat">🧹 Cleaner</button>
+              <button id="btn-staff-guide" class="btn-staff" title="Dispatch Crowd Guide to clear congestion">🚶 Guide</button>
+            </div>
+          </section>
+
+          <section class="side-card tasks-card">
+            <div class="card-header">
+              <h3>📋 Active Tasks</h3>
+              <span id="tasks-done-pill" class="badge">0/0</span>
+            </div>
+            <ul id="tasks-list" class="tasks-list"></ul>
+          </section>
+        </aside>
+      </main>
+    </section>
+
+    <div id="pause-screen" class="modal-overlay hidden">
+      <div class="modal-card">
+        <h2>⏸ Game Paused</h2>
+        <p class="muted">Take a breather—your animals are waiting.</p>
+        <div class="modal-actions">
+          <button id="btn-resume" class="btn btn-primary btn-lg">▶ Resume</button>
+          <button id="btn-pause-restart" class="btn btn-secondary">🔄 Restart Level</button>
+          <button id="btn-pause-menu" class="btn btn-outline">🏠 Main Menu</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="level-complete-screen" class="modal-overlay hidden">
+      <div class="modal-card wide-modal">
+        <div class="result-badge win">★ LEVEL COMPLETE ★</div>
+        <h2 id="lc-title">Great Job, Zoo Keeper!</h2>
+        <p id="lc-message" class="muted"></p>
+        <div id="lc-stats" class="result-stats-grid"></div>
+        <div class="modal-actions row">
+          <button id="btn-next-level" class="btn btn-primary btn-lg">Next Level ▶</button>
+          <button id="btn-lc-replay" class="btn btn-secondary">🔄 Replay</button>
+          <button id="btn-lc-menu" class="btn btn-outline">🏠 Main Menu</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="game-over-screen" class="modal-overlay hidden">
+      <div class="modal-card wide-modal">
+        <div class="result-badge lose">⚠ ZOO EMERGENCY ⚠</div>
+        <h2>Level Failed</h2>
+        <div id="go-reason" class="failure-reason-box"></div>
+        <div id="go-stats" class="result-stats-grid"></div>
+        <div class="modal-actions row">
+          <button id="btn-retry-level" class="btn btn-primary btn-lg">🔄 Retry Level</button>
+          <button id="btn-go-levels" class="btn btn-secondary">🗺 Level Select</button>
+          <button id="btn-go-menu" class="btn btn-outline">🏠 Main Menu</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="victory-screen" class="modal-overlay hidden">
+      <div class="modal-card wide-modal victory-card">
+        <div class="result-badge win">🏆 GRAND CHAMPION ZOO KEEPER 🏆</div>
+        <h2>All 4 Levels Completed!</h2>
+        <p class="muted">You mastered every wildlife park from Training to Ultimate Zoo Management!</p>
+        <div id="victory-stats" class="result-stats-grid"></div>
+        <div class="modal-actions row">
+          <button id="btn-vic-levels" class="btn btn-primary btn-lg">🗺 Replay Any Level</button>
+          <button id="btn-vic-menu" class="btn btn-secondary">🏠 Main Menu</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
